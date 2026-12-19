@@ -58,8 +58,6 @@ function registerDashboardRoutes(app, { db, requireAuth, requireRole, logActivit
         return {
             rollNumber: cleanText(body.rollNumber),
             name: cleanText(body.name),
-            email: cleanEmail(body.email),
-            phone: cleanText(body.phone),
             program: cleanText(body.program),
             semester: cleanText(body.semester),
             dateOfBirth: cleanText(body.dateOfBirth),
@@ -74,8 +72,8 @@ function registerDashboardRoutes(app, { db, requireAuth, requireRole, logActivit
     }
 
     function validateStudent(student) {
-        return student.rollNumber && student.name && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(student.email) &&
-            student.program && student.semester && student.gpa >= 0 && student.gpa <= 4 &&
+        return student.rollNumber && student.name && student.program && student.semester &&
+            student.gpa >= 0 && student.gpa <= 4 &&
             student.creditsCompleted >= 0 && student.totalCredits >= student.creditsCompleted &&
             ["Active", "On leave", "Graduated"].includes(student.status);
     }
@@ -84,8 +82,6 @@ function registerDashboardRoutes(app, { db, requireAuth, requireRole, logActivit
         return {
             employeeId: cleanText(body.employeeId),
             name: cleanText(body.name),
-            email: cleanEmail(body.email),
-            phone: cleanText(body.phone),
             department: cleanText(body.department),
             title: cleanText(body.title),
             rating: numberOr(body.rating)
@@ -93,8 +89,8 @@ function registerDashboardRoutes(app, { db, requireAuth, requireRole, logActivit
     }
 
     function validateTeacher(teacher) {
-        return teacher.employeeId && teacher.name && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(teacher.email) &&
-            teacher.department && teacher.rating >= 0 && teacher.rating <= 5;
+        return teacher.employeeId && teacher.name && teacher.department &&
+            teacher.rating >= 0 && teacher.rating <= 5;
     }
 
     function requireTeacherIdentity(req, res) {
@@ -266,9 +262,9 @@ function registerDashboardRoutes(app, { db, requireAuth, requireRole, logActivit
                     INSERT INTO students (
                         roll_number, name, email, phone, program, semester, date_of_birth,
                         gender, address, gpa, credits_completed, total_credits, status
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ) VALUES (?, ?, NULL, '', ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 `).run(
-                    student.rollNumber, student.name, student.email, student.phone, student.program,
+                    student.rollNumber, student.name, student.program,
                     student.semester, student.dateOfBirth, student.gender, student.address, student.gpa,
                     student.creditsCompleted, student.totalCredits, student.status
                 );
@@ -281,7 +277,7 @@ function registerDashboardRoutes(app, { db, requireAuth, requireRole, logActivit
             logActivity(`Added student ${student.name} (${student.rollNumber})`);
             res.status(201).json({ id });
         } catch (error) {
-            sendConflictOrError(res, error, "Student email or roll number already exists, or a class is invalid.");
+            sendConflictOrError(res, error, "Student roll number already exists, or a class is invalid.");
         }
     });
 
@@ -295,12 +291,12 @@ function registerDashboardRoutes(app, { db, requireAuth, requireRole, logActivit
             const updateStudent = db.transaction(() => {
                 const result = db.prepare(`
                     UPDATE students SET
-                        roll_number = ?, name = ?, email = ?, phone = ?, program = ?, semester = ?,
+                        roll_number = ?, name = ?, program = ?, semester = ?,
                         date_of_birth = ?, gender = ?, address = ?, gpa = ?, credits_completed = ?,
                         total_credits = ?, status = ?
                     WHERE id = ?
                 `).run(
-                    student.rollNumber, student.name, student.email, student.phone, student.program,
+                    student.rollNumber, student.name, student.program,
                     student.semester, student.dateOfBirth, student.gender, student.address, student.gpa,
                     student.creditsCompleted, student.totalCredits, student.status, id
                 );
@@ -314,7 +310,7 @@ function registerDashboardRoutes(app, { db, requireAuth, requireRole, logActivit
             logActivity(`Updated student ${student.name} (${student.rollNumber})`);
             res.json({ message: "Student updated" });
         } catch (error) {
-            sendConflictOrError(res, error, "Student email or roll number already exists, or a class is invalid.");
+            sendConflictOrError(res, error, "Student roll number already exists, or a class is invalid.");
         }
     });
 
@@ -355,15 +351,14 @@ function registerDashboardRoutes(app, { db, requireAuth, requireRole, logActivit
         try {
             const result = db.prepare(`
                 INSERT INTO teachers (employee_id, name, email, phone, department, title, rating)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, NULL, '', ?, ?, ?)
             `).run(
-                teacher.employeeId, teacher.name, teacher.email, teacher.phone,
-                teacher.department, teacher.title, teacher.rating
+                teacher.employeeId, teacher.name, teacher.department, teacher.title, teacher.rating
             );
             logActivity(`Added teacher ${teacher.name} (${teacher.employeeId})`);
             res.status(201).json({ id: result.lastInsertRowid });
         } catch (error) {
-            sendConflictOrError(res, error, "Teacher email or employee ID already exists.");
+            sendConflictOrError(res, error, "Teacher employee ID already exists.");
         }
     });
 
@@ -375,18 +370,16 @@ function registerDashboardRoutes(app, { db, requireAuth, requireRole, logActivit
         }
         try {
             const result = db.prepare(`
-                UPDATE teachers SET employee_id = ?, name = ?, email = ?, phone = ?,
-                    department = ?, title = ?, rating = ?
+                UPDATE teachers SET employee_id = ?, name = ?, department = ?, title = ?, rating = ?
                 WHERE id = ?
             `).run(
-                teacher.employeeId, teacher.name, teacher.email, teacher.phone,
-                teacher.department, teacher.title, teacher.rating, id
+                teacher.employeeId, teacher.name, teacher.department, teacher.title, teacher.rating, id
             );
             if (!result.changes) return res.status(404).json({ message: "Teacher not found" });
             logActivity(`Updated teacher ${teacher.name} (${teacher.employeeId})`);
             res.json({ message: "Teacher updated" });
         } catch (error) {
-            sendConflictOrError(res, error, "Teacher email or employee ID already exists.");
+            sendConflictOrError(res, error, "Teacher employee ID already exists.");
         }
     });
 
@@ -461,7 +454,7 @@ function registerDashboardRoutes(app, { db, requireAuth, requireRole, logActivit
         res.json({
             classes,
             courses: db.prepare("SELECT id, code, name FROM courses ORDER BY name").all(),
-            teachers: db.prepare("SELECT email, name FROM teachers ORDER BY name").all()
+            teachers: db.prepare("SELECT email, name FROM teachers WHERE email IS NOT NULL ORDER BY name").all()
         });
     });
 

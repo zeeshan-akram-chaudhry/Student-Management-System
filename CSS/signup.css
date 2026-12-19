@@ -3,6 +3,10 @@ body {
     min-height: 100vh;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 .left-side {
     width: 100%;
     max-width: 700px;

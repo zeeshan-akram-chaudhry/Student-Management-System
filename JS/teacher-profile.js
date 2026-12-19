@@ -31,7 +31,7 @@ async function loadAdminTeachers(search = "") {
     target.innerHTML = `<div class="table-wrap"><table class="data-table"><thead><tr>
         <th>Teacher</th><th>Employee ID</th><th>Department</th><th>Courses</th><th>Students</th><th>Rating</th><th>Actions</th>
         </tr></thead><tbody>${result.teachers.map(teacher => `<tr>
-            <td><strong>${teacherEscape(teacher.name)}</strong><br><span class="muted-cell">${teacherEscape(teacher.email)}</span></td>
+            <td><strong>${teacherEscape(teacher.name)}</strong><br><span class="muted-cell">${teacher.email ? teacherEscape(teacher.email) : "Account not linked yet"}</span></td>
             <td>${teacherEscape(teacher.employee_id)}</td><td>${teacherEscape(teacher.department)}</td>
             <td>${teacher.active_courses}</td><td>${teacher.students}</td><td>${Number(teacher.rating).toFixed(1)} / 5</td>
             <td><div class="table-actions"><button class="button button-small" data-edit-teacher="${teacher.id}">Edit</button>
@@ -49,8 +49,6 @@ async function openTeacherEditor(teacherId = null) {
         <form class="form-grid">
             ${teacherField("Full name", "name", "text", true, teacher.name)}
             ${teacherField("Employee ID", "employeeId", "text", true, teacher.employee_id)}
-            ${teacherField("Email", "email", "email", true, teacher.email)}
-            ${teacherField("Phone", "phone", "tel", false, teacher.phone)}
             ${teacherField("Department", "department", "text", true, teacher.department)}
             ${teacherField("Title", "title", "text", false, teacher.title)}
             ${teacherField("Rating (0–5)", "rating", "number", false, teacher.rating ?? 0)}
@@ -89,7 +87,7 @@ async function renderAdminTeacherManager() {
         <p>Manage teacher profiles, employee IDs, and assigned teaching load.</p></div>
         <button class="button button-primary" id="add-teacher">＋ Add teacher</button></div>
         <div id="teacher-notice" class="notice" role="status"></div>
-        <section class="panel"><div class="panel-heading"><div><h2>Teacher directory</h2><p>Teacher profiles are linked to login accounts by email address.</p></div>
+        <section class="panel"><div class="panel-heading"><div><h2>Teacher directory</h2><p>Teachers add their email and phone when signing up with their employee ID.</p></div>
             <label class="table-search"><span>⌕</span><input id="teacher-search" type="search" placeholder="Search teachers..."></label></div>
             <div id="teacher-table" class="empty-state">Loading teachers…</div></section>`;
     await loadAdminTeachers();

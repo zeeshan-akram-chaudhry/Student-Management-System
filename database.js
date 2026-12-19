@@ -127,4 +127,86 @@ db.exec(`
     CREATE INDEX IF NOT EXISTS idx_student_classes_class ON student_classes(class_id);
 `);
 
+function rebuildTable(table, migrationSql, columns) {
+    db.pragma("foreign_keys = OFF");
+    try {
+        db.exec("BEGIN IMMEDIATE");
+        try {
+            db.exec(migrationSql);
+            const columnList = columns.join(", ");
+            db.exec(`INSERT INTO ${table}_migration (${columnList}) SELECT ${columnList} FROM ${table}`);
+            db.exec(`DROP TABLE ${table}`);
+            db.exec(`ALTER TABLE ${table}_migration RENAME TO ${table}`);
+            db.exec("COMMIT");
+        } catch (error) {
+            if (db.inTransaction) db.exec("ROLLBACK");
+            throw error;
+        }
+    } finally {
+        db.pragma("foreign_keys = ON");
+    }
+}
+
+function allowUnlinkedProfileEmail(table, migrationSql, columns) {
+    const emailColumn = db.pragma(`table_info(${table})`).find(column => column.name === "email");
+    if (!emailColumn || emailColumn.notnull === 0) return;
+    rebuildTable(table, migrationSql, columns);
+}
+
+allowUnlinkedProfileEmail("students", `
+    CREATE TABLE students_migration (
+        id INTEGER PRIMARY KEY,
+        roll_number TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        name TEXT NOT NULL,
+        email TEXT UNIQUE COLLATE NOCASE,
+        phone TEXT NOT NULL DEFAULT '',
+        program TEXT NOT NULL DEFAULT '',
+        semester TEXT NOT NULL DEFAULT '',
+        date_of_birth TEXT NOT NULL DEFAULT '',
+        gender TEXT NOT NULL DEFAULT '',
+        address TEXT NOT NULL DEFAULT '',
+        gpa REAL NOT NULL DEFAULT 0 CHECK (gpa >= 0 AND gpa <= 4),
+        credits_completed INTEGER NOT NULL DEFAULT 0 CHECK (credits_completed >= 0),
+        total_credits INTEGER NOT NULL DEFAULT 136 CHECK (total_credits >= 0),
+        status TEXT NOT NULL DEFAULT 'Active',
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )
+`, [
+    "id", "roll_number", "name", "email", "phone", "program", "semester", "date_of_birth",
+    "gender", "address", "gpa", "credits_completed", "total_credits", "status", "created_at"
+]);
+
+allowUnlinkedProfileEmail("teachers", `
+    CREATE TABLE teachers_migration (
+        id INTEGER PRIMARY KEY,
+        employee_id TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        name TEXT NOT NULL,
+        email TEXT UNIQUE COLLATE NOCASE,
+        phone TEXT NOT NULL DEFAULT '',
+        department TEXT NOT NULL DEFAULT '',
+        title TEXT NOT NULL DEFAULT '',
+        rating REAL NOT NULL DEFAULT 0 CHECK (rating >= 0 AND rating <= 5),
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )
+`, [
+    "id", "employee_id", "name", "email", "phone", "department", "title", "rating", "created_at"
+]);
+
+const teacherForeignKey = db.pragma("foreign_key_list(classes)")
+    .find(key => key.from === "teacher_email");
+if (teacherForeignKey && teacherForeignKey.on_update !== "CASCADE") {
+    rebuildTable("classes", `
+        CREATE TABLE classes_migration (
+            id INTEGER PRIMARY KEY,
+            name TEXT NOT NULL,
+            course_id INTEGER NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+            teacher_email TEXT NOT NULL COLLATE NOCASE REFERENCES teachers(email) ON DELETE CASCADE ON UPDATE CASCADE,
+            schedule TEXT NOT NULL DEFAULT '',
+            room TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL DEFAULT (datetime('now')),
+            UNIQUE (name, course_id)
+        )
+    `, ["id", "name", "course_id", "teacher_email", "schedule", "room", "created_at"]);
+}
+
 module.exports = db;

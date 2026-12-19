@@ -101,6 +101,8 @@ app.post("/api/signup", (req, res) => {
     const phone = typeof req.body.phone === "string" ? req.body.phone.trim() : "";
     const role = req.body.role;
     const password = req.body.password;
+    const rollNumber = typeof req.body.rollNumber === "string" ? req.body.rollNumber.trim() : "";
+    const employeeId = typeof req.body.employeeId === "string" ? req.body.employeeId.trim() : "";
 
     if (
         !name ||
@@ -108,7 +110,9 @@ app.post("/api/signup", (req, res) => {
         !phone ||
         !["admin", "teacher", "student"].includes(role) ||
         typeof password !== "string" ||
-        password.length < 8
+        password.length < 8 ||
+        (role === "student" && !rollNumber) ||
+        (role === "teacher" && !employeeId)
     ) {
         return res.status(400).json({ message: "Check your details. Passwords must be at least 8 characters." });
     }
@@ -122,10 +126,41 @@ app.post("/api/signup", (req, res) => {
     }
 
     const credentials = hashPassword(password);
-    db.prepare(`
-        INSERT INTO users (name, email, phone, role, password_hash, password_salt)
-        VALUES (?, ?, ?, ?, ?, ?)
-    `).run(name, email, phone, role, credentials.hash, credentials.salt);
+    try {
+        const createAccount = db.transaction(() => {
+            if (role === "student") {
+                const student = db.prepare("SELECT id, email FROM students WHERE roll_number = ?").get(rollNumber);
+                if (!student) return { status: 409, message: "No student record matches that roll number. Ask the administrator to add you first." };
+                const linkedAccount = student.email && db.prepare(
+                    "SELECT 1 FROM users WHERE email = ? AND role = 'student'"
+                ).get(student.email);
+                if (linkedAccount) return { status: 409, message: "That student record is already linked to an account." };
+                db.prepare("UPDATE students SET email = ?, phone = ? WHERE id = ?").run(email, phone, student.id);
+            } else if (role === "teacher") {
+                const teacher = db.prepare("SELECT id, email FROM teachers WHERE employee_id = ?").get(employeeId);
+                if (!teacher) return { status: 409, message: "No teacher record matches that employee ID. Ask the administrator to add you first." };
+                const linkedAccount = teacher.email && db.prepare(
+                    "SELECT 1 FROM users WHERE email = ? AND role = 'teacher'"
+                ).get(teacher.email);
+                if (linkedAccount) return { status: 409, message: "That teacher record is already linked to an account." };
+                db.prepare("UPDATE teachers SET email = ?, phone = ? WHERE id = ?").run(email, phone, teacher.id);
+            }
+
+            db.prepare(`
+                INSERT INTO users (name, email, phone, role, password_hash, password_salt)
+                VALUES (?, ?, ?, ?, ?, ?)
+            `).run(name, email, phone, role, credentials.hash, credentials.salt);
+            return null;
+        });
+        const error = createAccount();
+        if (error) return res.status(error.status).json({ message: error.message });
+    } catch (error) {
+        if (error.code && error.code.startsWith("SQLITE_CONSTRAINT")) {
+            return res.status(409).json({ message: "Email or phone number already exists, or this profile is already linked." });
+        }
+        console.error("Signup failed:", error);
+        return res.status(500).json({ message: "Could not create the account." });
+    }
 
     res.status(201).json({ email });
 });

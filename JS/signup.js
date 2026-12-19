@@ -2,13 +2,41 @@ let user_name = document.getElementById("name")
 let user_email = document.getElementById("user_email")
 let user_phone = document.getElementById("phone")
 let role = document.getElementById("role")
+const identityItem = document.getElementById("signup_identity_item")
+const identityLabel = document.getElementById("signup_identity_label")
+const identityInput = document.getElementById("signup_identity")
 let user_password = document.getElementById("user_password")
 let confirm_password = document.getElementById("confirm_password")
+
+function updateIdentityField() {
+    const identity = role.value === "student"
+        ? { label: "Student Roll Number", placeholder: "Enter your roll number", key: "rollNumber" }
+        : role.value === "teacher"
+            ? { label: "Teacher / Employee ID", placeholder: "Enter your employee ID", key: "employeeId" }
+            : null
+
+    identityItem.hidden = !identity
+    identityInput.required = Boolean(identity)
+    identityInput.value = ""
+    identityInput.placeholder = identity ? identity.placeholder : ""
+    identityInput.dataset.key = identity ? identity.key : ""
+    identityLabel.textContent = identity ? identity.label : ""
+}
+
+role.addEventListener("change", updateIdentityField)
+updateIdentityField()
+
 document.querySelector(".signup_form").addEventListener("submit", async function (e) {
     e.preventDefault();
     let alertBox = document.querySelector(".alert")
     if (user_name.value.trim() === "" || user_email.value.trim() === "" || user_phone.value.trim() === "" || role.value.trim() === "" || user_password.value.trim() === "" || confirm_password.value.trim() === "") {
-        alertBox.classList.add("error")
+        alertBox.classList.add("error");
+        alertBox.textContent = "Please fill all fields";
+        return
+    }
+    if (identityInput.required && identityInput.value.trim() === "") {
+        alertBox.classList.add("error");
+        alertBox.textContent = `Please enter your ${role.value === "student" ? "roll number" : "employee ID"}`;
         return
     }
     if (user_password.value !== confirm_password.value) {
@@ -23,6 +51,9 @@ document.querySelector(".signup_form").addEventListener("submit", async function
         role: role.value,
         password: user_password.value
     };
+    if (identityInput.dataset.key) {
+        users_info[identityInput.dataset.key] = identityInput.value.trim()
+    }
 
     try {
         const response = await fetch("/api/signup", {

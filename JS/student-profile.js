@@ -43,7 +43,7 @@ async function loadAdminStudents(search = "") {
     target.innerHTML = `<div class="table-wrap"><table class="data-table"><thead><tr>
         <th>Student</th><th>Roll no.</th><th>Program</th><th>Semester</th><th>GPA</th><th>Courses</th><th>Status</th><th>Actions</th>
         </tr></thead><tbody>${result.students.map(student => `<tr>
-            <td><strong>${studentEscape(student.name)}</strong><br><span class="muted-cell">${studentEscape(student.email)}</span></td>
+            <td><strong>${studentEscape(student.name)}</strong><br><span class="muted-cell">${student.email ? studentEscape(student.email) : "Account not linked yet"}</span></td>
             <td>${studentEscape(student.roll_number)}</td><td>${studentEscape(student.program)}</td>
             <td>${studentEscape(student.semester)}</td><td>${Number(student.gpa).toFixed(2)}</td>
             <td>${student.active_courses}</td><td><span class="status-pill">${studentEscape(student.status)}</span></td>
@@ -68,8 +68,6 @@ async function openStudentEditor(studentId = null) {
         <form class="form-grid">
             ${studentField("Full name", "name", "text", true, student.name)}
             ${studentField("Roll number", "rollNumber", "text", true, student.roll_number)}
-            ${studentField("Email", "email", "email", true, student.email)}
-            ${studentField("Phone", "phone", "tel", false, student.phone)}
             ${studentField("Program", "program", "text", true, student.program)}
             ${studentField("Semester", "semester", "text", true, student.semester)}
             ${studentField("Date of birth", "dateOfBirth", "date", false, student.date_of_birth)}
@@ -128,7 +126,7 @@ async function renderAdminStudentManager() {
         <p>Manage student profiles, class enrollment, academic details, and status.</p></div>
         <button class="button button-primary" id="add-student">＋ Add student</button></div>
         <div id="student-notice" class="notice" role="status"></div>
-        <section class="panel"><div class="panel-heading"><div><h2>Student directory</h2><p>Student profiles are linked to login accounts by email address.</p></div>
+        <section class="panel"><div class="panel-heading"><div><h2>Student directory</h2><p>Students add their email and phone when signing up with their roll number.</p></div>
             <label class="table-search"><span>⌕</span><input id="student-search" type="search" placeholder="Search students..."></label></div>
             <div id="student-table" class="empty-state">Loading students…</div></section>`;
     await loadAdminStudents();

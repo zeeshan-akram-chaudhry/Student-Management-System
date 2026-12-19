@@ -308,8 +308,6 @@ function openStudentForm() {
     openModal("Add student", `
         ${formField("Full name", "name", "text", true)}
         ${formField("Roll number", "rollNumber", "text", true)}
-        ${formField("Email", "email", "email", true)}
-        ${formField("Phone", "phone", "tel")}
         ${formField("Program", "program", "text", true)}
         ${formField("Semester", "semester", "text", true)}
         ${formField("Date of birth", "dateOfBirth", "date")}
@@ -326,8 +324,6 @@ function openTeacherForm() {
     openModal("Add teacher", `
         ${formField("Full name", "name", "text", true)}
         ${formField("Employee ID", "employeeId", "text", true)}
-        ${formField("Email", "email", "email", true)}
-        ${formField("Phone", "phone", "tel")}
         ${formField("Department", "department", "text", true)}
         ${formField("Title", "title")}
         ${formField("Rating (0–5)", "rating", "number", false, "0", { min: 0, max: 5, step: "0.1" })}
@@ -347,11 +343,15 @@ function openCourseForm(courseId = null) {
 }
 
 function openClassForm(classId = null) {
+    if (!adminOptions.teachers.some(item => item.email)) {
+        showNotice("Teachers must create an account with their employee ID before they can be assigned to a class.", "error");
+        return;
+    }
     const classItem = adminOptions.classes.find(item => item.id === classId) || {};
     openModal(classId ? "Edit class" : "Create class", `
         ${formField("Class / section", "name", "text", true, classItem.name)}
         ${formField("Course", "courseId", "select", true, classItem.course_id || "", { placeholder: "Select course", values: adminOptions.courses.map(item => ({ value: item.id, label: `${item.code} · ${item.name}` })) })}
-        ${formField("Assigned teacher", "teacherEmail", "select", true, classItem.teacher_email || "", { placeholder: "Select teacher", values: adminOptions.teachers.map(item => ({ value: item.email, label: `${item.name} · ${item.employee_id}` })) })}
+        ${formField("Assigned teacher", "teacherEmail", "select", true, classItem.teacher_email || "", { placeholder: "Select teacher", values: adminOptions.teachers.filter(item => item.email).map(item => ({ value: item.email, label: `${item.name} · ${item.employee_id}` })) })}
         ${formField("Schedule", "schedule", "text", false, classItem.schedule)}
         ${formField("Room", "room", "text", false, classItem.room)}
     `, data => window.eduFlowDashboard.api(
