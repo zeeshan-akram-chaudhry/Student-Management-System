@@ -1,5 +1,11 @@
 let email = document.getElementById("email")
 let password = document.getElementById("password")
+const rolePages = {
+    admin: "/PAGES/admin-dashboard.html",
+    student: "/PAGES/student-profile.html",
+    teacher: "/PAGES/teacher-profile.html"
+};
+
 document.querySelector(".login_form").addEventListener("submit", async function (e) {
     e.preventDefault();
     let alertBox = document.querySelector(".alert")
@@ -24,9 +30,15 @@ document.querySelector(".login_form").addEventListener("submit", async function 
             return;
         }
 
-        alertBox.classList.remove("error");
-        alertBox.classList.add("success");
-        alertBox.textContent = "Signed in successfully";
+        const destination = rolePages[result.role];
+        if (!destination) {
+            alertBox.textContent = "Account role is not recognized";
+            alertBox.classList.remove("success");
+            alertBox.classList.add("error");
+            return;
+        }
+
+        window.location.href = destination;
     } catch (error) {
         alertBox.classList.remove("success");
         alertBox.classList.add("error");

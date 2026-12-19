@@ -1,0 +1,39 @@
+.attendance-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(160px, 220px) auto;
+    align-items: end;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.attendance-control-action {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.attendance-roster select {
+    min-width: 120px;
+}
+
+@media (max-width: 600px) {
+    .attendance-controls {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .attendance-control-action {
+        grid-column: 1 / -1;
+    }
+
+    .attendance-control-action .button {
+        width: 100%;
+    }
+
+    .attendance-roster-head {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    #save-attendance {
+        width: 100%;
+    }
+}

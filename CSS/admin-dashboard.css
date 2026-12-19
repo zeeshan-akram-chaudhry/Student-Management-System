@@ -1,0 +1,183 @@
+.date-pill {
+    display: inline-flex;
+    min-height: 31px;
+    align-items: center;
+    padding: 0 11px;
+    border: 1px solid #e6eaf2;
+    border-radius: 8px;
+    background: #fff;
+    color: #5d6980;
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+.stats-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.performance-chart {
+    display: flex;
+    min-height: 190px;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(12px, 3vw, 35px);
+}
+
+.performance-chart svg {
+    width: 140px;
+    max-width: 45%;
+}
+
+.performance-legend {
+    display: grid;
+    min-width: 135px;
+    gap: 12px;
+}
+
+.performance-row,
+.performance-row span {
+    display: flex;
+    align-items: center;
+}
+
+.performance-row {
+    justify-content: space-between;
+    gap: 12px;
+    color: #77839a;
+    font-size: 10px;
+}
+
+.performance-row strong {
+    color: #26324a;
+    font-size: 10px;
+}
+
+.performance-row .legend-dot {
+    flex: 0 0 auto;
+}
+
+.activity-list,
+.upcoming-list {
+    display: grid;
+    gap: 12px;
+}
+
+.activity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.activity-dot {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 auto;
+    margin-top: 4px;
+    border-radius: 50%;
+    background: #635bfa;
+    box-shadow: 0 0 0 4px #efedff;
+}
+
+.activity-item div,
+.upcoming-item {
+    display: grid;
+    min-width: 0;
+    gap: 4px;
+}
+
+.activity-item strong,
+.upcoming-item strong {
+    color: #34415a;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.activity-item small,
+.upcoming-item small {
+    color: #929db0;
+    font-size: 9px;
+}
+
+.upcoming-item {
+    padding: 10px;
+    border-left: 3px solid #6657f2;
+    border-radius: 0 7px 7px 0;
+    background: #f7f8fc;
+}
+
+.quick-actions,
+.management-grid {
+    margin-top: 15px;
+}
+
+.management-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.management-grid > .panel {
+    min-width: 0;
+}
+
+.management-grid > .panel:last-child {
+    grid-column: 1 / -1;
+}
+
+.text-link {
+    color: #5146e9;
+    font-size: 10px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.text-link:hover {
+    text-decoration: underline;
+}
+
+#dashboard-notice:empty,
+#student-notice:empty,
+#teacher-notice:empty,
+#attendance-notice:empty {
+    display: none;
+}
+
+.notice-success {
+    margin-bottom: 12px;
+}
+
+@media (max-width: 1150px) {
+    .stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .management-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .management-grid > .panel:last-child {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 520px) {
+    .date-pill {
+        align-self: stretch;
+        justify-content: center;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .performance-chart {
+        gap: 5px;
+    }
+
+    .performance-legend {
+        min-width: 122px;
+        gap: 9px;
+    }
+}
