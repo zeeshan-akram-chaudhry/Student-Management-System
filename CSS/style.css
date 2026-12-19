@@ -25,6 +25,15 @@ body {
     margin: 10px 0;
 }
 
+.success {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+    color: #15803d;
+    text-align: center;
+    margin: 10px 0;
+}
+
 header {
     display: flex;
     gap: 12px;

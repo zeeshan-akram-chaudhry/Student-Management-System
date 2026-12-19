@@ -4,10 +4,7 @@ let user_phone = document.getElementById("phone")
 let role = document.getElementById("role")
 let user_password = document.getElementById("user_password")
 let confirm_password = document.getElementById("confirm_password")
-let signup_btn = document.querySelector(".signup_btn")
-let users = getUsers();
-console.log(users)
-signup_btn.addEventListener("click", function (e) {
+document.querySelector(".signup_form").addEventListener("submit", async function (e) {
     e.preventDefault();
     let alertBox = document.querySelector(".alert")
     if (user_name.value.trim() === "" || user_email.value.trim() === "" || user_phone.value.trim() === "" || role.value.trim() === "" || user_password.value.trim() === "" || confirm_password.value.trim() === "") {
@@ -19,31 +16,32 @@ signup_btn.addEventListener("click", function (e) {
         alertBox.textContent = "Password does not match";
         return
     }
-    let emailExist = users.some(function (info) {
-        return info.email === user_email.value;
-    })
-    if (emailExist) {
+    const users_info = {
+        name: user_name.value,
+        email: user_email.value.trim(),
+        phone: user_phone.value,
+        role: role.value,
+        password: user_password.value
+    };
+
+    try {
+        const response = await fetch("/api/signup", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(users_info)
+        });
+        const result = await response.json();
+        if (!response.ok) {
+            alertBox.classList.add("error");
+            alertBox.textContent = result.message;
+            return;
+        }
+
+        localStorage.setItem("pendingEmail", result.email);
+        alertBox.classList.remove("error", "success");
+        window.location.href = "verification.html";
+    } catch (error) {
         alertBox.classList.add("error");
-        alertBox.textContent = "Email Already Exist";
-        return
+        alertBox.textContent = "Could not connect to the verification server";
     }
-    let phoneExist = users.some(function (info) {
-        return info.phone === user_phone.value
-    })
-    if (phoneExist) {
-        alertBox.classList.add("error");
-        alertBox.textContent = "Phone Number Already Exist";
-        return
-    }
-    let users_info = {
-        "name": user_name.value,
-        "email": user_email.value,
-        "phone": user_phone.value,
-        "role": role.value,
-        "password": user_password.value,
-    }
-    users.push(users_info)
-    localStorage.setItem("users", JSON.stringify(users))
-    alertBox.classList.remove("error")
-    window.location.href = "login.html"
 })

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../CSS/verification.css">
+</head>
+
+<body>
+    <main class="verification-page">
+        <header class="brand">
+            <img src="../Images/header-logo.png" alt="EduFlow" class="brand-icon">
+            <div class="brand-copy">
+                <span class="brand-name">EduFlow</span>
+                <span class="brand-tagline">Manage. Learn. Grow.</span>
+            </div>
+        </header>
+
+        <section class="verification-card" aria-labelledby="verification-title">
+            <svg class="mail-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <rect x="10" y="12" width="28" height="22" rx="4" fill="#EEF1FF"/>
+                <path d="M13 16L24 24L35 16" stroke="#7A86F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="10" y="12" width="28" height="22" rx="4" stroke="#7A86F7" stroke-width="2"/>
+                <path d="M15 21H25M15 26H22M15 31H27" stroke="#8DA0FF" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="34" cy="33" r="7" fill="#FFFFFF"/>
+                <circle cx="34" cy="33" r="6" fill="#15B88A"/>
+                <path d="M31 33L33 35L37 30.8" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+
+            <h1 id="verification-title">Verify your email</h1>
+            <p class="instruction">
+                We've sent a 6-digit verification code to
+                <span class="email-address" id="verification-email"></span>
+            </p>
+
+            <form action="#" class="code-form">
+                <div class="code-inputs">
+                    <input class="code-input" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" autocomplete="one-time-code">
+                    <input class="code-input" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2">
+                    <input class="code-input" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3">
+                    <input class="code-input" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4">
+                    <input class="code-input" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5">
+                    <input class="code-input" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6">
+                </div>
+
+                <button type="submit" class="verify-button">Verify Email</button>
+            </form>
+
+            <p class="verification-alert" id="verification-alert" aria-live="polite"></p>
+
+            <p class="timer">
+                <svg class="timer-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <circle cx="8" cy="9" r="5" stroke="#64748B" stroke-width="1.2"/>
+                    <path d="M8 6V9L10 10M6.2 2H9.8M8 2V4" stroke="#64748B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span id="timer-text">Didn't receive the code? Resend in <strong id="timer-count">0:45</strong></span>
+            </p>
+
+            <button type="button" class="resend" id="resend-code" disabled>Resend Code</button>
+        </section>
+
+        <a href="../PAGES/login.html" class="back-link">
+            <svg class="back-arrow" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M7.5 2.5L4 6L7.5 9.5M4.5 6H10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Back to Sign In
+        </a>
+    </main>
+    <script src="../JS/verification.js"></script>
+</body>
+
+</html>

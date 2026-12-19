@@ -123,3 +123,102 @@ body {
     font-weight: 700;
     color: #4F46E5;
 }
+
+@media (min-width: 901px) and (max-width: 1200px) {
+    .left-side,
+    .right-side {
+        flex: 1 1 50%;
+        min-width: 0;
+        max-width: none;
+    }
+
+    .left-side {
+        padding: 56px clamp(36px, 5vw, 64px);
+    }
+
+    .right-side {
+        padding: 56px clamp(36px, 5vw, 64px);
+    }
+
+    .hero {
+        margin: 120px 0;
+    }
+}
+
+@media (max-width: 900px) {
+    body {
+        flex-direction: column;
+    }
+
+    .left-side,
+    .right-side {
+        width: 100%;
+        max-width: none;
+    }
+
+    .left-side {
+        padding: 40px clamp(24px, 7vw, 72px);
+    }
+
+    .hero {
+        margin: 56px 0;
+    }
+
+    .right-side {
+        padding: 56px clamp(24px, 7vw, 72px);
+    }
+
+    .login_card {
+        max-width: 480px;
+        margin: 0 auto;
+    }
+}
+
+@media (max-width: 600px) {
+    .left-side {
+        padding: 28px 22px;
+    }
+
+    .hero {
+        margin: 28px 0 0;
+    }
+
+    .hero > h1 {
+        font-size: clamp(28px, 7vw, 34px);
+    }
+
+    .hero > p {
+        font-size: 15px;
+        line-height: 1.5;
+        margin-bottom: 0;
+    }
+
+    .right-side {
+        padding: 36px 22px 44px;
+    }
+
+    .login_text > h1 {
+        font-size: 28px;
+    }
+
+    .form {
+        margin: 24px 0;
+        gap: 16px;
+    }
+
+    .trust_panel {
+        display: none;
+    }
+
+    .form_options {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 360px) {
+    .form_options {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

@@ -1,3 +1,7 @@
-function getUsers() {
-    return JSON.parse(localStorage.getItem("users")) || [];
+function clearLegacyAuthData() {
+    localStorage.removeItem("users");
+    localStorage.removeItem("pendingUser");
+    localStorage.removeItem("emailVerification");
 }
+
+clearLegacyAuthData();
